@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { useEffect, useRef, useState } from "react";
 import * as OBC from "@thatopen/components";
+import { useLanguage } from "../i18n/useLanguage";
 
 // All project disciplines are defined here.
 // Add new IFC models to this array without changing the viewer logic.
@@ -83,9 +84,15 @@ const PROJECT_MODELS_BY_PROJECT = {
 };
 
 export default function IfcViewer({ projectId = "integrated-bim" }) {
+  const { t } = useLanguage();
+  const labels = t.viewers.ifc;
+
   const PROJECT_MODELS =
     PROJECT_MODELS_BY_PROJECT[projectId] ||
     PROJECT_MODELS_BY_PROJECT["integrated-bim"];
+
+  const getDisciplineLabel = (model) =>
+    labels.disciplineNames[model.id] || model.name;
  
     const hostRef = useRef(null);
 const componentsRef = useRef(null);
@@ -424,16 +431,16 @@ if (!bounds.isEmpty()) {
 
         <div>
           <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#91d2e7]">
-            Interactive BIM Model
+            {labels.eyebrow}
           </p>
 
           <p className="mt-1 text-xs text-white/55">
-            Federated IFC Viewer · Rotate · Zoom · Pan
+            {labels.subtitle}
           </p>
         </div>
 
         <div className="text-[10px] text-[#91d2e7]">
-          {loadedModels.length} / {PROJECT_MODELS.length} DISCIPLINES
+          {loadedModels.length} / {PROJECT_MODELS.length} {labels.disciplines}
         </div>
 
       </div>
@@ -443,7 +450,7 @@ if (!bounds.isEmpty()) {
       <div className="mt-5">
 
         <p className="mb-3 text-[9px] font-bold uppercase tracking-wider text-white/45">
-          Model Visibility
+          {labels.visibility}
         </p>
 
         <div className="flex flex-wrap gap-2">
@@ -474,7 +481,7 @@ if (!bounds.isEmpty()) {
                     : "○ "
                   : "– "}
 
-                {model.name}
+                {getDisciplineLabel(model)}
               </button>
             );
           })}
@@ -513,7 +520,7 @@ if (!bounds.isEmpty()) {
         </p>
 
         <p className="text-[10px] text-[#91d2e7]">
-          {loadedModels.length} IFC MODELS LOADED
+          {loadedModels.length} {labels.loadedCount}
         </p>
 
       </div>
@@ -524,11 +531,11 @@ if (!bounds.isEmpty()) {
         <div className="mt-3 border-l-2 border-[#5ba8c5] pl-3">
 
           <p className="text-[9px] font-bold uppercase tracking-wider text-[#91d2e7]">
-            Pending IFC Models
+            {labels.pending}
           </p>
 
           <p className="mt-1 text-[10px] leading-5 text-white/45">
-            {missingModels.map((model) => model.name).join(", ")}
+            {missingModels.map((model) => getDisciplineLabel(model)).join(", ")}
           </p>
 
         </div>

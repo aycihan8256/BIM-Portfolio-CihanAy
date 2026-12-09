@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLanguage } from "../i18n/useLanguage";
 
 const BASE_PATH = "/documents/passive-house-ankara";
 
@@ -123,7 +124,7 @@ const drawingGroups = [
   },
 ];
 
-function DrawingCard({ drawing, path, index, onPreview }) {
+function DrawingCard({ drawing, path, index, labels, onPreview }) {
   return (
     <article className="group overflow-hidden border border-white/10 bg-[#142129] transition-all duration-300 hover:-translate-y-1 hover:border-[#5ba8c5]">
 
@@ -148,7 +149,7 @@ function DrawingCard({ drawing, path, index, onPreview }) {
           </span>
 
           <span className="bg-[#101a20]/90 px-2 py-1 text-[8px] text-white">
-            Drawing {String(index + 1).padStart(2, "0")}
+            {labels.drawingPrefix} {String(index + 1).padStart(2, "0")}
           </span>
         </div>
 
@@ -175,14 +176,14 @@ function DrawingCard({ drawing, path, index, onPreview }) {
             onClick={() => onPreview(drawing, path)}
             className="text-[9px] font-bold uppercase tracking-widest text-[#91d2e7] transition hover:text-white"
           >
-            Preview drawing ↗
+            {labels.previewButton}
           </button>
 
           <a
             href={path}
             download
             className="grid h-8 w-8 place-items-center border border-white/15 text-sm text-white/65 transition hover:border-[#5ba8c5] hover:text-[#91d2e7]"
-            title="Download PDF"
+            title={labels.downloadTitle}
           >
             ↓
           </a>
@@ -195,6 +196,8 @@ function DrawingCard({ drawing, path, index, onPreview }) {
 }
 
 export default function PassiveHouseGallery() {
+  const { t } = useLanguage();
+  const g = t.viewers.gallery;
   const [selected, setSelected] = useState(null);
 
   const totalDrawings = drawingGroups.reduce(
@@ -213,17 +216,15 @@ export default function PassiveHouseGallery() {
 
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#91d2e7]">
-            Project Documentation / Drawing Archive
+            {g.eyebrow}
           </p>
 
           <h3 className="mt-3 text-3xl font-medium tracking-[-0.05em] text-white md:text-5xl">
-            Technical Drawing Archive
+            {g.title}
           </h3>
 
           <p className="mt-4 max-w-2xl text-sm leading-7 text-white/55">
-            Explore the architectural drawings and technical documentation
-            developed throughout the project, from architectural layouts
-            to detailed building assemblies.
+            {g.intro}
           </p>
         </div>
 
@@ -235,7 +236,7 @@ export default function PassiveHouseGallery() {
             </p>
 
             <p className="mt-1 text-[8px] font-bold uppercase tracking-widest text-white/45">
-              Drawing Sheets
+              {g.sheetsLabel}
             </p>
           </div>
 
@@ -245,7 +246,7 @@ export default function PassiveHouseGallery() {
             </p>
 
             <p className="mt-1 text-[8px] font-bold uppercase tracking-widest text-white/45">
-              Categories
+              {g.categoriesLabel}
             </p>
           </div>
 
@@ -263,7 +264,7 @@ export default function PassiveHouseGallery() {
               <div>
 
                 <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#91d2e7]">
-                  {group.number} / Documentation Category
+                  {group.number} / {g.categoryPrefix}
                 </p>
 
                 <h4 className="mt-2 text-xl font-medium text-white md:text-2xl">
@@ -281,7 +282,7 @@ export default function PassiveHouseGallery() {
               </div>
 
               <span className="text-[10px] uppercase tracking-widest text-white/40">
-                {group.drawings.length} Sheets
+                {group.drawings.length} {g.sheetsSuffix}
               </span>
 
             </div>
@@ -310,11 +311,11 @@ export default function PassiveHouseGallery() {
 
       <div>
         <p className="text-[9px] font-bold uppercase tracking-[.16em] text-[#91d2e7]">
-          Design Strategy
+          {g.strategyTag}
         </p>
 
         <h5 className="mt-2 text-lg font-medium text-white">
-          Passive House Design Strategy
+          {g.strategyTitle}
         </h5>
       </div>
 
@@ -326,7 +327,7 @@ export default function PassiveHouseGallery() {
           rel="noreferrer"
           className="border border-white/20 px-4 py-3 text-[9px] font-bold uppercase tracking-widest text-white transition hover:border-[#5ba8c5]"
         >
-          View PDF ↗
+          {g.viewPdf}
         </a>
 
         <a
@@ -334,7 +335,7 @@ export default function PassiveHouseGallery() {
           download
           className="border border-white/20 px-4 py-3 text-[9px] font-bold uppercase tracking-widest text-white transition hover:border-[#5ba8c5]"
         >
-          Download ↓
+          {g.download}
         </a>
 
       </div>
@@ -350,6 +351,7 @@ export default function PassiveHouseGallery() {
         drawing={drawing}
         path={getPath(group, drawing)}
         index={index}
+        labels={g}
         onPreview={(item, path) =>
           setSelected({ ...item, path })
         }
@@ -385,7 +387,7 @@ export default function PassiveHouseGallery() {
               <div className="min-w-0">
 
                 <p className="text-[9px] font-bold uppercase tracking-widest text-[#91d2e7]">
-                  Technical Drawing / PDF Preview
+                  {g.modalEyebrow}
                 </p>
 
                 <h4 className="mt-1 truncate text-sm font-medium text-white md:text-base">
@@ -402,7 +404,7 @@ export default function PassiveHouseGallery() {
                   rel="noreferrer"
                   className="hidden text-[9px] font-bold uppercase tracking-widest text-[#91d2e7] hover:text-white sm:block"
                 >
-                  Open in new tab ↗
+                  {g.openNewTab}
                 </a>
 
                 <a
@@ -410,7 +412,7 @@ export default function PassiveHouseGallery() {
                   download
                   className="hidden border border-white/20 px-3 py-2 text-[9px] font-bold uppercase tracking-widest text-white hover:border-[#5ba8c5] sm:block"
                 >
-                  Download ↓
+                  {g.download}
                 </a>
 
                 <button
@@ -418,7 +420,7 @@ export default function PassiveHouseGallery() {
                   onClick={() => setSelected(null)}
                   className="border border-white/20 px-3 py-2 text-xs text-white hover:border-[#5ba8c5]"
                 >
-                  Close ×
+                  {g.close}
                 </button>
 
               </div>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
+import { useLanguage } from "../i18n/useLanguage";
 
 const EXCEL_URL =
   "/documents/construction-management/GR4-CM-WBS%20-%20FINAL.xlsx";
@@ -119,6 +120,8 @@ function cellText(value) {
 }
 
 export default function PlanningVisualizer() {
+  const { t } = useLanguage();
+  const p = t.viewers.planning;
   const [workbook, setWorkbook] = useState(null);
   const [activeSheet, setActiveSheet] = useState("ANALYTIC WBS A");
   const [search, setSearch] = useState("");
@@ -315,18 +318,15 @@ export default function PlanningVisualizer() {
 
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-400">
-          Project 01 / Construction Management
+          {p.eyebrow}
         </p>
 
         <h2 className="mt-2 text-2xl font-semibold text-white">
-          WBS & Resource / Cost Planning
+          {p.title}
         </h2>
 
         <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-300">
-          Explore the project breakdown, discipline-based resource
-          analyses, indirect-cost planning and earned-value data.
-          Each button below opens its corresponding original Excel
-          worksheet.
+          {p.intro}
         </p>
       </div>
 
@@ -335,23 +335,16 @@ export default function PlanningVisualizer() {
       <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-5 md:p-6">
 
         <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#79c9eb]">
-          Planning workflow
+          {p.workflowEyebrow}
         </p>
 
         <h3 className="mt-1 text-lg font-semibold text-white">
-          From model information to project control
+          {p.workflowTitle}
         </h3>
 
         <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
 
-          {[
-            "BIM Model",
-            "Quantity Take-Off",
-            "WBS",
-            "Resource Analysis",
-            "Cost Planning",
-            "Project Performance",
-          ].map((label, index) => (
+          {p.steps.map((label, index) => (
             <div
               key={label}
               className="min-h-[62px] rounded-lg border border-slate-700 bg-slate-950 px-3 py-3"
@@ -376,7 +369,7 @@ export default function PlanningVisualizer() {
         <div className="border-b border-slate-700 px-5 py-5 md:px-6">
 
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#79c9eb]">
-            Interactive planning workbook
+            {p.workbookEyebrow}
           </p>
 
           <h3 className="mt-2 text-xl font-semibold">
@@ -384,14 +377,14 @@ export default function PlanningVisualizer() {
           </h3>
 
           <p className="mt-1 text-xs text-slate-400">
-            11 worksheets · Select any worksheet to view its data
+            {p.workbookSubtitle}
           </p>
 
         </div>
 
         {loading ? (
           <p className="p-8 text-center text-sm text-slate-300">
-            Loading planning workbook...
+            {p.loading}
           </p>
         ) : error ? (
           <div className="p-6 text-sm leading-6 text-red-300">
@@ -476,7 +469,7 @@ export default function PlanningVisualizer() {
 
                 <div className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2">
                   <p className="text-[9px] uppercase tracking-wider text-slate-500">
-                    Data rows
+                    {p.dataRows}
                   </p>
 
                   <p className="mt-1 text-sm font-semibold text-white">
@@ -486,7 +479,7 @@ export default function PlanningVisualizer() {
 
                 <div className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2">
                   <p className="text-[9px] uppercase tracking-wider text-slate-500">
-                    Columns
+                    {p.columns}
                   </p>
 
                   <p className="mt-1 text-sm font-semibold text-white">
@@ -496,7 +489,7 @@ export default function PlanningVisualizer() {
 
                 <div className="col-span-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 sm:col-span-1">
                   <p className="text-[9px] uppercase tracking-wider text-slate-500">
-                    Frozen key columns
+                    {p.frozenColumns}
                   </p>
 
                   <p className="mt-1 text-sm font-semibold text-white">
@@ -518,13 +511,13 @@ export default function PlanningVisualizer() {
                   setSearch(event.target.value);
                   setPage(0);
                 }}
-                placeholder="Search this worksheet..."
-                aria-label="Search worksheet"
+                placeholder={p.searchPlaceholder}
+                aria-label={p.searchPlaceholder}
                 className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-blue-500 sm:max-w-sm"
               />
 
               <p className="text-xs text-slate-500">
-                Select a column heading to sort
+                {p.sortHint}
               </p>
 
             </div>
@@ -633,7 +626,7 @@ export default function PlanningVisualizer() {
               ) : (
 
                 <p className="p-8 text-center text-sm text-slate-500">
-                  No matching records in this worksheet.
+                  {p.noMatches}
                 </p>
 
               )}
@@ -645,7 +638,7 @@ export default function PlanningVisualizer() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-5 py-4">
 
               <p className="text-xs text-slate-500">
-                Showing{" "}
+                {p.showing}{" "}
                 {filteredRows.length
                   ? safePage * pageSize + 1
                   : 0}
@@ -654,7 +647,7 @@ export default function PlanningVisualizer() {
                   (safePage + 1) * pageSize,
                   filteredRows.length
                 )}{" "}
-                of {filteredRows.length} rows
+                {p.of} {filteredRows.length} {p.rows}
               </p>
 
               <div className="flex items-center gap-2">
@@ -669,11 +662,11 @@ export default function PlanningVisualizer() {
                   }
                   className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 disabled:opacity-30"
                 >
-                  Previous
+                  {p.previous}
                 </button>
 
                 <span className="min-w-[76px] text-center text-xs text-slate-400">
-                  Page {safePage + 1} / {totalPages}
+                  {p.page} {safePage + 1} / {totalPages}
                 </span>
 
                 <button
@@ -689,7 +682,7 @@ export default function PlanningVisualizer() {
                   }
                   className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 disabled:opacity-30"
                 >
-                  Next
+                  {p.next}
                 </button>
 
               </div>
@@ -699,7 +692,7 @@ export default function PlanningVisualizer() {
         )}
 
         <div className="border-t border-slate-800 px-5 py-3 text-[10px] text-slate-500">
-          Source: GR4-CM-WBS - FINAL.xlsx · Original worksheet data.
+          {p.source}
         </div>
 
       </div>
